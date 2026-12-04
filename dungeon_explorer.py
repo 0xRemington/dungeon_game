@@ -110,12 +110,59 @@ def handle_empty_room():
     print("There is nothing here.")
 
 
+def create_monster():
+    monsters = [
+        ("Goblin", 20, 3, 8),
+        ("Skeleton", 30, 5, 10),
+        ("Orc", 40, 7, 12),
+    ]
+    return random.choice(monsters)
+
+
+def handle_monster_encounter(health, gold):
+    monster_name, monster_health, min_dmg, max_dmg = create_monster()
+    print(f"A {monster_name} appears!")
+    print(f"Your Health: {health}")
+    print(f"{monster_name} Health: {monster_health}")
+
+    while monster_health > 0 and health > 0:
+        print("1. Attack")
+        print("2. Run Away")
+        action = get_menu_choice(["1", "2"])
+
+        if action == "1":
+            player_dmg = random.randint(8, 15)
+            monster_health -= player_dmg
+            print(f"You attack the {monster_name} for {player_dmg} damage!")
+
+            if monster_health <= 0:
+                print(f"You defeated the {monster_name}!")
+                gold += MONSTER_GOLD
+                print(f"You earned {MONSTER_GOLD} gold!")
+                break
+
+            print(f"{monster_name} Health: {monster_health}")
+        else:
+            if random.randint(1, 2) == 1:
+                print(f"You successfully escaped from the {monster_name}!")
+                break
+            else:
+                print(f"Escape failed! The {monster_name} blocks your path!")
+
+        monster_dmg = random.randint(min_dmg, max_dmg)
+        health = max(0, health - monster_dmg)
+        print(f"The {monster_name} attacks you for {monster_dmg} damage!")
+        print(f"Your Health: {health}")
+
+    return health, gold
+
+
 def explore_room(health, gold, inventory):
     print("\nYou enter the next room...")
     roll = random.randint(1, 10)
 
     if roll <= 4:
-        print("A monster blocks your path!")
+        health, gold = handle_monster_encounter(health, gold)
     elif roll <= 7:
         gold = handle_treasure(gold)
     elif roll <= 9:
