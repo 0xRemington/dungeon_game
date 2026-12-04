@@ -57,19 +57,52 @@ def display_main_menu(player_name, health, gold, rooms_explored):
     print("5. Quit Game")
 
 
+def view_inventory(inventory):
+    print("\n===== INVENTORY =====")
+    if len(inventory) == 0:
+        print("Your inventory is empty.")
+        print("Total Items: 0")
+    else:
+        for index, item in enumerate(inventory, start=1):
+            print(f"{index}. {item}")
+        print(f"Total Items: {len(inventory)}")
+
+
+def use_healing_potion(health, inventory):
+    if "Healing Potion" not in inventory:
+        print("You do not have any Healing Potions!")
+        return health
+
+    if health >= MAX_HEALTH:
+        print(f"Your health is already full ({MAX_HEALTH}). Potion not used.")
+        return health
+
+    inventory.remove("Healing Potion")
+    previous_health = health
+    health = min(MAX_HEALTH, health + POTION_HEAL)
+    restored = health - previous_health
+    remaining = inventory.count("Healing Potion")
+
+    print("You used a Healing Potion!")
+    print(f"Health restored: {restored}")
+    print(f"Current Health: {health}")
+    print(f"Healing Potions Remaining: {remaining}")
+    return health
+
+
 def play_game(player_name, health, gold, rooms_explored, inventory):
     while True:
         display_main_menu(player_name, health, gold, rooms_explored)
         choice = get_menu_choice(["1", "2", "3", "4", "5"])
 
         if choice == "1":
-            print("Exploring next room... (added in Step 5)")
+            print("Exploring next room... ")
         elif choice == "2":
-            print("Viewing inventory... (added in Step 4)")
+            view_inventory(inventory)
         elif choice == "3":
-            print("Using healing potion... (added in Step 4)")
+            health = use_healing_potion(health, inventory)
         elif choice == "4":
-            print("Saving game... (added in Step 8)")
+            print("Saving game...")
         elif choice == "5":
             print("Returning to the starting menu...")
             return
@@ -84,7 +117,7 @@ def main():
             player_name, health, gold, rooms_explored, inventory = create_new_game()
             play_game(player_name, health, gold, rooms_explored, inventory)
         elif choice == "2":
-            print("Load Game will be added in Step 8.")
+            print("Load Game")
         elif choice == "3":
             print("Thanks for playing Dungeon Explorer! Goodbye.")
             break
