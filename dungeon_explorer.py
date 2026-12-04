@@ -90,13 +90,50 @@ def use_healing_potion(health, inventory):
     return health
 
 
+def handle_treasure(gold):
+    found_gold = random.randint(10, 30)
+    gold += found_gold
+    print("You discovered a treasure chest!")
+    print(f"You found {found_gold} gold!")
+    print(f"Total Gold: {gold}")
+    return gold
+
+
+def handle_healing_potion(inventory):
+    inventory.append("Healing Potion")
+    print("You discovered a Healing Potion!")
+    print("The potion has been added to your inventory.")
+
+
+def handle_empty_room():
+    print("You enter a dark, empty room.")
+    print("There is nothing here.")
+
+
+def explore_room(health, gold, inventory):
+    print("\nYou enter the next room...")
+    roll = random.randint(1, 10)
+
+    if roll <= 4:
+        print("A monster blocks your path!")
+    elif roll <= 7:
+        gold = handle_treasure(gold)
+    elif roll <= 9:
+        handle_healing_potion(inventory)
+    else:
+        handle_empty_room()
+
+    return health, gold
+
+
 def play_game(player_name, health, gold, rooms_explored, inventory):
     while True:
         display_main_menu(player_name, health, gold, rooms_explored)
         choice = get_menu_choice(["1", "2", "3", "4", "5"])
 
         if choice == "1":
-            print("Exploring next room... ")
+            health, gold = explore_room(health, gold, inventory)
+            rooms_explored += 1
         elif choice == "2":
             view_inventory(inventory)
         elif choice == "3":
