@@ -197,6 +197,35 @@ def display_game_over(player_name, health, gold, rooms_explored):
     print("Better luck next time!")
 
 
+def save_game(player_name, health, gold, rooms_explored, inventory):
+    game_data = [player_name, health, gold, rooms_explored, inventory]
+    try:
+        with open(SAVE_FILE, "wb") as file:
+            pickle.dump(game_data, file)
+        print(f"Game saved successfully to {SAVE_FILE}!")
+    except OSError as error:
+        print(f"Error saving game: {error}")
+
+
+def load_game():
+    # Only load save files created by this program; never load untrusted pickle files.
+    if not os.path.exists(SAVE_FILE):
+        print("No saved game found. Start a new game first!")
+        return None
+
+    try:
+        with open(SAVE_FILE, "rb") as file:
+            game_data = pickle.load(file)
+        if not isinstance(game_data, list) or len(game_data) != 5:
+            raise ValueError("Invalid save file format.")
+        player_name, health, gold, rooms_explored, inventory = game_data
+        print(f"Welcome back, {player_name}! Saved game loaded.")
+        return player_name, health, gold, rooms_explored, inventory
+    except (OSError, pickle.UnpicklingError, EOFError, ValueError):
+        print("Could not load save file (file may be corrupted).")
+        return None
+
+
 def play_game(player_name, health, gold, rooms_explored, inventory):
     while True:
         display_main_menu(player_name, health, gold, rooms_explored)
@@ -219,7 +248,7 @@ def play_game(player_name, health, gold, rooms_explored, inventory):
         elif choice == "3":
             health = use_healing_potion(health, inventory)
         elif choice == "4":
-            print("Saving game...")
+            save_game(player_name, health, gold, rooms_explored, inventory)
         elif choice == "5":
             print("Returning to the starting menu...")
             return
@@ -234,7 +263,10 @@ def main():
             player_name, health, gold, rooms_explored, inventory = create_new_game()
             play_game(player_name, health, gold, rooms_explored, inventory)
         elif choice == "2":
-            print("Load Game")
+            loaded_data = load_game()
+            if loaded_data is not None:
+                player_name, health, gold, rooms_explored, inventory = loaded_data
+                play_game(player_name, health, gold, rooms_explored, inventory)
         elif choice == "3":
             print("Thanks for playing Dungeon Explorer! Goodbye.")
             break
