@@ -173,6 +173,30 @@ def explore_room(health, gold, inventory):
     return health, gold
 
 
+def display_victory(player_name, health, gold, rooms_explored):
+    print()
+    print("================================")
+    print("        CONGRATULATIONS!")
+    print("================================")
+    print(f"{player_name} has escaped the dungeon!")
+    print(f"Rooms Explored: {rooms_explored}")
+    print(f"Remaining Health: {health}")
+    print(f"Total Gold: {gold}")
+    print("You Win!")
+
+
+def display_game_over(player_name, health, gold, rooms_explored):
+    print()
+    print("================================")
+    print("           GAME OVER")
+    print("================================")
+    print(f"{player_name} has fallen in the dungeon!")
+    print(f"Rooms Explored: {rooms_explored}")
+    print(f"Remaining Health: {health}")
+    print(f"Total Gold: {gold}")
+    print("Better luck next time!")
+
+
 def play_game(player_name, health, gold, rooms_explored, inventory):
     while True:
         display_main_menu(player_name, health, gold, rooms_explored)
@@ -180,7 +204,16 @@ def play_game(player_name, health, gold, rooms_explored, inventory):
 
         if choice == "1":
             health, gold = explore_room(health, gold, inventory)
+
+            if health <= 0:
+                display_game_over(player_name, health, gold, rooms_explored)
+                return
+
             rooms_explored += 1
+
+            if rooms_explored >= TOTAL_ROOMS:
+                display_victory(player_name, health, gold, rooms_explored)
+                return
         elif choice == "2":
             view_inventory(inventory)
         elif choice == "3":
